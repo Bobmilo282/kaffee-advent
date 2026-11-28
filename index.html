@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b3a67">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaffee-Advent">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Sarahs Kaffee-Adventskalender</title>
+<style>
+  :root {
+    --nacht1: #24325c;
+    --nacht2: #4a5f99;
+    --schnee: #f7f9ff;
+    --creme: #fbf1e1;
+    --kaffee: #5a3825;
+    --kaffee-hell: #b9835a;
+    --rot: #e0626a;
+    --mint: #6fbf9f;
+    --himmel: #8db6e6;
+    --gold: #ffd77a;
+    --text: #3b2a20;
+    --rund: ui-rounded, "SF Pro Rounded", "Avenir Next", "Nunito", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--rund);
+    color: var(--schnee);
+    background: linear-gradient(180deg, var(--nacht1) 0%, var(--nacht2) 55%, #8ea6d6 100%) fixed;
+    overflow-x: hidden;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #schnee { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+  /* ---------- Lichterkette ---------- */
+  .lichter { position: relative; z-index: 2; height: 46px; margin: 0 -10px; }
+  .lichter svg { width: 100%; height: 46px; display: block; }
+  .birne { animation: funkeln 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes funkeln { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ---------- Kopf ---------- */
+  header { position: relative; z-index: 2; text-align: center; padding: 4px 18px 0; }
+  h1 {
+    margin: 4px 0 2px; font-size: clamp(26px, 8vw, 40px); line-height: 1.05; font-weight: 800;
+    letter-spacing: .3px; text-shadow: 0 3px 0 rgba(0,0,0,.18);
+  }
+  h1 .fuer { display: block; font-size: .55em; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+  .unterzeile { margin: 6px auto 0; max-width: 340px; font-size: 16px; opacity: .92; min-height: 1.3em; }
+  .held { position: relative; width: min(78vw, 340px); margin: 6px auto -18px; }
+  .held img { width: 100%; display: block; filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
+  .held .huegel {
+    position: absolute; left: -12%; right: -12%; bottom: -6px; height: 30%;
+    background: var(--schnee); border-radius: 50% 50% 0 0 / 100% 100% 0 0; z-index: -1;
+    box-shadow: inset 0 6px 12px rgba(141,182,230,.35);
+  }
+
+  /* ---------- Kalender ---------- */
+  main {
+    position: relative; z-index: 2; margin: 0 auto; max-width: 520px;
+    background: var(--schnee); border-radius: 28px 28px 0 0; padding: 26px 14px 40px;
+    box-shadow: 0 -6px 30px rgba(0,0,0,.15);
+  }
+  .raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; perspective: 900px; }
+  .tuer-rahmen {
+    position: relative; aspect-ratio: 1 / 1.12; border-radius: 16px;
+    background: #e7dccb; box-shadow: inset 0 3px 8px rgba(0,0,0,.25);
+    overflow: visible; cursor: pointer;
+  }
+  .innen {
+    position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #fff 0%, #dfeafb 70%);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .innen img { width: 92%; height: 82%; object-fit: contain; object-position: bottom; }
+  .innen img.vorschau { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .tuer {
+    position: absolute; inset: 0; border-radius: 16px; transform-origin: left center;
+    transform-style: preserve-3d; transition: transform .75s cubic-bezier(.3,1.35,.5,1);
+    z-index: 2;
+  }
+  .tuer .vorne, .tuer .hinten {
+    position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .tuer .vorne {
+    background: var(--farbe); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,.14), inset 0 -6px 0 rgba(0,0,0,.08);
+    border: 2px dashed rgba(255,255,255,.55); background-clip: padding-box;
+  }
+  .tuer .vorne::before { /* Schneehäubchen */
+    content: ""; position: absolute; top: -6px; left: -3px; right: -3px; height: 15px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 9 Q0 1 9 1 H91 Q100 1 100 9 V11 Q95 17 88 12 Q80 20 70 13 Q61 18 52 12 Q42 20 32 13 Q23 18 15 12 Q7 18 0 12 Z' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    filter: drop-shadow(0 2px 1px rgba(60,80,130,.18));
+  }
+  .tuer .vorne::after { /* Knauf */
+    content: ""; position: absolute; right: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3px;
+    border-radius: 50%; background: rgba(255,255,255,.85);
+  }
+  .tuer .zahl { font-size: clamp(24px, 8vw, 34px); font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .tuer.hell .zahl { color: var(--kaffee); text-shadow: none; }
+  .tuer.hell .vorne::after { background: var(--kaffee-hell); }
+  .tuer .hinten { background: #f3e6d0; transform: rotateY(180deg); box-shadow: inset 0 0 0 3px rgba(0,0,0,.05); }
+  .offen .tuer { transform: rotateY(-108deg); }
+  .offen.angelehnt .tuer { transform: rotateY(-78deg); }
+
+  .heute .tuer .vorne { animation: wackeln 3.2s ease-in-out infinite; box-shadow: 0 0 0 3px var(--gold), 0 0 18px 4px rgba(255,215,122,.8), 0 4px 0 rgba(0,0,0,.14); }
+  @keyframes wackeln { 0%,86%,100% { transform: rotate(0); } 89% { transform: rotate(-4deg); } 92% { transform: rotate(4deg); } 95% { transform: rotate(-2deg); } }
+  .zu.zittern .tuer { animation: zittern .45s; }
+  @keyframes zittern { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px) rotate(-2deg); } 40% { transform: translateX(5px) rotate(2deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+
+  .fussnote { text-align: center; color: #7a8fb8; font-size: 13px; margin: 26px 8px 0; line-height: 1.5; }
+
+  /* ---------- Funken ---------- */
+  .funke { position: fixed; z-index: 30; pointer-events: none; font-size: 18px; will-change: transform, opacity; }
+
+  /* ---------- Hinweis (gesperrt) ---------- */
+  .hinweis {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 40;
+    transform: translate(-50%, 140%); transition: transform .4s cubic-bezier(.3,1.4,.5,1);
+    background: #fff; color: var(--text); padding: 12px 18px; border-radius: 18px;
+    font-weight: 700; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: 88vw; text-align: center;
+  }
+  .hinweis.zeigen { transform: translate(-50%, 0); }
+
+  /* ---------- Karte ---------- */
+  .schleier {
+    position: fixed; inset: 0; z-index: 50; background: rgba(20,28,55,.55);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .schleier.offen { opacity: 1; pointer-events: auto; }
+  .karte {
+    width: min(100%, 520px); max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: var(--creme); color: var(--text); border-radius: 28px 28px 0 0;
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .55s cubic-bezier(.25,1.25,.45,1);
+  }
+  .schleier.offen .karte { transform: translateY(0); }
+  .bild {
+    position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 28px 28px 0 0;
+    background: linear-gradient(180deg, #a9c6ee 0%, #dbe8fb 60%, #fff 100%);
+  }
+  .bild video, .bild .szene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bild .figur { position: absolute; left: 50%; bottom: 10%; width: 62%; height: 72%; object-fit: contain; object-position: bottom; transform: translateX(-50%); animation: atmen 3s ease-in-out infinite; transform-origin: bottom center; }
+  @keyframes atmen { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.025, .985); } }
+  .bild .boden { position: absolute; left: -10%; right: -10%; bottom: -8%; height: 26%; background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .bild canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .zu-knopf {
+    position: absolute; top: 12px; right: 12px; z-index: 3; width: 38px; height: 38px; border-radius: 50%;
+    border: 0; background: rgba(255,255,255,.88); color: var(--kaffee); font-size: 20px; font-weight: 800; line-height: 38px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.18); cursor: pointer;
+  }
+  .ton-knopf {
+    position: absolute; bottom: 12px; right: 12px; z-index: 3; padding: 8px 12px; border-radius: 20px;
+    border: 0; background: rgba(255,255,255,.88); color: var(--kaffee); font: 700 14px var(--rund); cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,.18);
+  }
+  .nochmal-knopf {
+    position: absolute; bottom: 12px; left: 12px; z-index: 3; padding: 8px 14px; border-radius: 20px;
+    border: 0; background: rgba(255,255,255,.92); color: var(--kaffee); font: 800 14px var(--rund); cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,.18); opacity: 0; transform: translateY(8px); pointer-events: none;
+    transition: opacity .3s, transform .3s;
+  }
+  .nochmal-knopf.zeigen { opacity: 1; transform: none; pointer-events: auto; }
+  .inhalt { padding: 18px 22px 0; }
+  .tag-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tag-marke {
+    background: var(--rot); color: #fff; font-weight: 800; font-size: 14px; letter-spacing: .5px;
+    padding: 5px 12px; border-radius: 20px;
+  }
+  .bio {
+    display: inline-flex; align-items: center; gap: 4px; background: #e3f3e6; color: #2f7a43;
+    font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 20px; border: 1.5px solid #9fd2a9;
+  }
+  .karte h2 { margin: 12px 0 4px; font-size: 27px; line-height: 1.15; font-weight: 800; color: var(--kaffee); }
+  .kleiner { margin: 0; color: #8a6a55; font-size: 15px; }
+  .abschnitt { margin-top: 18px; }
+  .abschnitt h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: #a3826b; }
+  .laender { display: flex; flex-wrap: wrap; gap: 8px; }
+  .land { background: #fff; border-radius: 14px; padding: 7px 12px; font-weight: 700; font-size: 15px; box-shadow: 0 2px 0 rgba(90,56,37,.12); }
+  .land span { margin-right: 6px; }
+  .balken { display: flex; height: 16px; border-radius: 10px; overflow: hidden; background: #ead9c2; }
+  .balken .a { background: var(--kaffee-hell); width: 0; transition: width 1s .45s cubic-bezier(.3,1,.4,1); }
+  .balken .r { background: var(--kaffee); width: 0; transition: width 1s .45s cubic-bezier(.3,1,.4,1); }
+  .legende { display: flex; justify-content: space-between; margin-top: 6px; font-size: 14px; font-weight: 700; }
+  .legende .r { color: var(--kaffee); }
+  .legende .a { color: var(--kaffee-hell); }
+  .link {
+    display: block; margin: 22px 0 0; text-align: center; background: var(--kaffee); color: #fff; text-decoration: none;
+    font-weight: 800; padding: 14px; border-radius: 16px; box-shadow: 0 4px 0 #3a2216;
+  }
+  .gruss { text-align: center; margin: 16px 0 0; color: #a3826b; font-size: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .birne, .heute .tuer .vorne, .bild .figur { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="schnee"></canvas>
+
+<div class="lichter" aria-hidden="true"><svg id="lichterkette" viewBox="0 0 400 46" preserveAspectRatio="none"></svg></div>
+
+<header>
+  <h1><span class="fuer">❄ Für Sarah ❄</span>Kaffee-Adventskalender</h1>
+  <p class="unterzeile" id="unterzeile"></p>
+  <div class="held"><img id="heldbild" src="bilder/duo-sitzen.webp" alt="Bobby und Milo"><div class="huegel"></div></div>
+</header>
+
+<main>
+  <div class="raster" id="raster"></div>
+  <p class="fussnote">Tippe auf das Türchen von heute.<br>Bobby &amp; Milo haben jeden Tag eine kleine Überraschung für dich. ☕</p>
+</main>
+
+<div class="hinweis" id="hinweis" role="status"></div>
+
+<div class="schleier" id="schleier" aria-hidden="true">
+  <article class="karte" id="karte" role="dialog" aria-modal="true" aria-labelledby="k-name">
+    <div class="bild" id="k-bild">
+      <button class="zu-knopf" id="zu" aria-label="Schließen">✕</button>
+    </div>
+    <div class="inhalt">
+      <div class="tag-zeile"><span class="tag-marke" id="k-tag"></span><span id="k-bio"></span></div>
+      <h2 id="k-name"></h2>
+      <p class="kleiner" id="k-art"></p>
+      <div class="abschnitt"><h3>Herkunft</h3><div class="laender" id="k-laender"></div></div>
+      <div class="abschnitt"><h3>Bohnen</h3>
+        <div class="balken"><div class="a" id="k-ba"></div><div class="r" id="k-br"></div></div>
+        <div class="legende"><span class="a" id="k-la"></span><span class="r" id="k-lr"></span></div>
+      </div>
+      <a class="link" href="https://www.baristaroyal.de/advent" target="_blank" rel="noopener">Verkostungsnotizen von heute ☕</a>
+      <p class="gruss" id="k-gruss"></p>
+    </div>
+  </article>
+</div>
+
+<script>
+// ---------------------------------------------------------------
+// Inhalte (laut Karte im Kalender)
+// szene: Datei in szenen/ (MP4), sobald die Winterszene fertig ist
+// ---------------------------------------------------------------
+const TAGE = [
+  { name: "Café León", laender: ["Guatemala"], arabica: 100 },
+  { name: "Weihnachtsröstung N° 2", laender: ["Kolumbien", "Brasilien", "Indien"], arabica: 60 },
+  { name: "Weihnachtsröstung N° 3", laender: ["Indien"], arabica: 100 },
+  { name: "Weihnachtsröstung N° 4", laender: ["Äthiopien"], arabica: 100 },
+  { name: "Pulau Kopi", laender: ["Indonesien"], arabica: 100 },
+  { name: "Weihnachtsröstung N° 6", laender: ["Honduras"], arabica: 100, bio: true },
+  { name: "Amore e Basta Espresso", laender: ["Indien", "Brasilien", "Guatemala", "Kolumbien"], arabica: 70 },
+  { name: "Weihnachtsröstung N° 8", laender: ["Brasilien", "Kolumbien"], arabica: 100 },
+  { name: "Gran Señor", laender: ["Honduras"], arabica: 100, bio: true },
+  { name: "Weihnachtsröstung N° 10", laender: ["Brasilien"], arabica: 100 },
+  { name: "Weihnachtsröstung N° 11", laender: ["Brasilien", "Indien", "Äthiopien"], arabica: 90 },
+  { name: "Weihnachtsröstung N° 12", laender: ["Honduras", "Papua-Neuguinea", "Indonesien"], arabica: 80, bio: true },
+  { name: "Espresso Libertad", laender: ["Papua-Neuguinea"], arabica: 100, bio: true },
+  { name: "Amore e Basta Kaffee", laender: ["Guatemala", "Indonesien"], arabica: 100 },
+  { name: "Weihnachtsröstung N° 15", laender: ["Indien"], arabica: 100 },
+  { name: "Espresso del Capo", laender: ["Indien"], arabica: 0, bio: true },
+  { name: "Weihnachtsröstung N° 17", laender: ["Kolumbien"], arabica: 100 },
+  { name: "Selección Especial", laender: ["Honduras", "Papua-Neuguinea"], arabica: 70, bio: true },
+  { name: "Café Libertad", laender: ["Papua-Neuguinea"], arabica: 100, bio: true },
+  { name: "Seleccion N° 7", laender: ["Honduras", "Papua-Neuguinea"], arabica: 100, bio: true },
+  { name: "Weihnachtsröstung N° 21", laender: ["Indien"], arabica: 100 },
+  { name: "Kaffeebohnen für Vollautomaten", laender: ["Kolumbien", "Honduras", "Papua-Neuguinea", "Indien"], arabica: 70, bio: true },
+  { name: "Weihnachtsröstung N° 23", laender: ["Costa Rica"], arabica: 100 },
+  { name: "Weihnachtsröstung N° 24", laender: ["Peru"], arabica: 100, bio: true },
+];
+// Platzhalter-Posen, bis die Winterszenen da sind
+const POSEN = ["duo-freuen","milo-begeistert","bobby-freut-sich","milo-springt","bobby-zwinkert",
+ "bobby-gaehnt","milo-schleckt","bobby-begeistert","milo-aufgeregt","bobby-spielverbeugung",
+ "milo-sitzt","bobby-sitzt","duo-sitzen","milo-laeuft","bobby-rennt","milo-bettelt",
+ "bobby-liegt","milo-auf-dem-ruecken","bobby-auf-dem-ruecken","duo-gaehnen","milo-steht",
+ "bobby-steht","milo-bellt","duo-zusammen"];
+// Fertige Winterszenen (Tag -> Dateiname ohne Endung in szenen/)
+const SZENEN = { 1: "tag-01" };
+
+const GRUESSE = [
+  "Bobby hat schon mal am Türchen geschnuppert. 🐾", "Milo findet: Heute ist ein Kaffee-Tag!",
+  "Genieß deine Tasse! ☕", "Bobby & Milo wünschen einen gemütlichen Tag.", "Wuff! (Heißt: Lass es dir schmecken.)",
+  "Milo wollte die Bohnen probieren. Durfte er nicht.", "Eine warme Tasse gegen die Kälte. ❄",
+];
+const FLAGGEN = { "Guatemala":"🇬🇹","Kolumbien":"🇨🇴","Brasilien":"🇧🇷","Indien":"🇮🇳","Äthiopien":"🇪🇹",
+  "Indonesien":"🇮🇩","Honduras":"🇭🇳","Papua-Neuguinea":"🇵🇬","Costa Rica":"🇨🇷","Peru":"🇵🇪" };
+// Anordnung der Türchen wie auf einem echten Kalender durcheinander
+const REIHENFOLGE = [7,18,3,22,12,1,15,9,20,5,24,11,2,16,8,19,13,23,6,10,21,4,17,14];
+const FARBEN = ["#e0626a","#6fbf9f","#fbf1e1","#8db6e6","#c99a6b","#f2a7b5"];
+const FARBMUSTER = [0,1,3,4, 2,5,0,1, 4,3,1,5, 1,0,4,2, 3,4,5,0, 5,2,1,3]; // keine gleichen Nachbarn
+const HELL = new Set(["#fbf1e1"]);
+const JAHR = 2026;
+
+// ---------------------------------------------------------------
+// Datum (deutsche Zeit); zum Testen: ?heute=2026-12-05
+// ---------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const testDatum = params.get("heute");
+function heuteBerlin() {
+  if (testDatum && /^\d{4}-\d{2}-\d{2}$/.test(testDatum)) return testDatum;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function stand() {
+  const [j, m, t] = heuteBerlin().split("-").map(Number);
+  if (j > JAHR || (j === JAHR && m === 12 && t > 24)) return { offenBis: 24, heute: 0, vorher: 0 };
+  if (j === JAHR && m === 12) return { offenBis: t, heute: t, vorher: 0 };
+  // vor dem 1. Dezember
+  const bis = Math.round((Date.UTC(JAHR, 11, 1) - Date.UTC(j, m - 1, t)) / 864e5);
+  return { offenBis: 0, heute: 0, vorher: Math.max(bis, 1) };
+}
+const SPEICHER = "sarah-kaffee-advent" + (testDatum ? "-test" : "");
+const geoeffnet = new Set(JSON.parse(localStorage.getItem(SPEICHER) || "[]"));
+function merken() { localStorage.setItem(SPEICHER, JSON.stringify([...geoeffnet])); }
+
+// ---------------------------------------------------------------
+// Aufbau
+// ---------------------------------------------------------------
+const raster = document.getElementById("raster");
+function aufbauen() {
+  const s = stand();
+  const unter = document.getElementById("unterzeile");
+  if (s.vorher) unter.textContent = s.vorher === 1 ? "Morgen geht das erste Türchen auf! ✨" : `Noch ${s.vorher} Tage bis zum ersten Türchen ✨`;
+  else if (s.heute) unter.textContent = geoeffnet.has(s.heute) ? `Türchen ${s.heute} ist offen – schön, dass du da bist! ☕` : `Heute ist Türchen ${s.heute} dran! ✨`;
+  else unter.textContent = "Frohe Weihnachten, Sarah! 🎄";
+
+  raster.innerHTML = "";
+  REIHENFOLGE.forEach((tag, i) => {
+    const farbe = FARBEN[FARBMUSTER[i]];
+    const r = document.createElement("div");
+    r.className = "tuer-rahmen";
+    r.dataset.tag = tag;
+    r.setAttribute("role", "button");
+    r.setAttribute("aria-label", `Türchen ${tag}`);
+    r.innerHTML = `
+      <div class="innen">${SZENEN[tag]
+        ? `<img class="vorschau" src="szenen/${SZENEN[tag]}.jpg" alt="" loading="lazy">`
+        : `<img src="bilder/${POSEN[tag-1]}.webp" alt="" loading="lazy">`}</div>
+      <div class="tuer ${HELL.has(farbe) ? "hell" : ""}" style="--farbe:${farbe}">
+        <div class="vorne"><span class="zahl">${tag}</span></div>
+        <div class="hinten"></div>
+      </div>`;
+    if (tag <= s.offenBis && geoeffnet.has(tag)) r.classList.add("offen", "angelehnt");
+    else if (tag > s.offenBis) r.classList.add("zu");
+    if (tag === s.heute && !geoeffnet.has(tag)) r.classList.add("heute");
+    r.addEventListener("click", () => tippen(r, tag));
+    raster.appendChild(r);
+  });
+}
+
+let hinweisTimer;
+function hinweis(text) {
+  const h = document.getElementById("hinweis");
+  h.textContent = text;
+  h.classList.add("zeigen");
+  clearTimeout(hinweisTimer);
+  hinweisTimer = setTimeout(() => h.classList.remove("zeigen"), 2600);
+}
+
+function tippen(r, tag) {
+  const s = stand();
+  if (tag > s.offenBis) {
+    r.classList.remove("zittern"); void r.offsetWidth; r.classList.add("zittern");
+    const tage = s.vorher ? s.vorher + tag - 1 : tag - s.offenBis;
+    hinweis(tage === 1 ? `Psst … Türchen ${tag} geht erst morgen auf! 🐾` : `Psst … Türchen ${tag} geht erst in ${tage} Tagen auf! 🐾`);
+    return;
+  }
+  if (!geoeffnet.has(tag)) {
+    geoeffnet.add(tag); merken();
+    r.classList.remove("heute", "angelehnt");
+    r.classList.add("offen");
+    funken(r);
+    setTimeout(() => { r.classList.add("angelehnt"); }, 1400);
+    setTimeout(() => karteZeigen(tag), 650);
+    if (tag === s.heute) document.getElementById("unterzeile").textContent = `Türchen ${tag} ist offen – schön, dass du da bist! ☕`;
+  } else {
+    karteZeigen(tag);
+  }
+}
+
+function funken(el) {
+  const b = el.getBoundingClientRect();
+  const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+  const zeichen = ["✨","❄","⭐","❄","✨","☕","🐾"];
+  for (let i = 0; i < 16; i++) {
+    const f = document.createElement("span");
+    f.className = "funke";
+    f.textContent = zeichen[i % zeichen.length];
+    f.style.left = cx + "px"; f.style.top = cy + "px";
+    document.body.appendChild(f);
+    const w = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90;
+    f.animate([
+      { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(w)*d}px), calc(-50% + ${Math.sin(w)*d - 30}px)) scale(1.1) rotate(${Math.random()*180}deg)`, opacity: 0 }
+    ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => f.remove();
+  }
+}
+
+// ---------------------------------------------------------------
+// Karte
+// ---------------------------------------------------------------
+const schleier = document.getElementById("schleier");
+let bildSchnee = null;
+function karteZeigen(tag) {
+  const d = TAGE[tag - 1];
+  const bild = document.getElementById("k-bild");
+  bild.querySelectorAll(":scope > :not(.zu-knopf)").forEach(e => e.remove());
+  if (SZENEN[tag]) {
+    const v = document.createElement("video");
+    v.src = `szenen/${SZENEN[tag]}.mp4`; v.poster = `szenen/${SZENEN[tag]}.jpg`;
+    v.muted = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+    bild.prepend(v);
+    const ton = document.createElement("button");
+    ton.className = "ton-knopf"; ton.textContent = "🔇 Ton an";
+    ton.onclick = () => { v.muted = !v.muted; ton.textContent = v.muted ? "🔇 Ton an" : "🔊 Ton aus"; if (v.ended) v.currentTime = 0; v.play(); };
+    bild.appendChild(ton);
+    const nochmal = document.createElement("button");
+    nochmal.className = "nochmal-knopf"; nochmal.textContent = "↻ Nochmal";
+    nochmal.onclick = () => { nochmal.classList.remove("zeigen"); v.currentTime = 0; v.play(); };
+    v.addEventListener("ended", () => nochmal.classList.add("zeigen"));
+    bild.appendChild(nochmal);
+    v.play().catch(() => nochmal.classList.add("zeigen"));
+  } else {
+    bild.insertAdjacentHTML("afterbegin", `<div class="boden"></div><img class="figur" src="bilder/${POSEN[tag-1]}.webp" alt="Bobby und Milo"><canvas></canvas>`);
+    bildSchnee = schneeStarten(bild.querySelector("canvas"), 40);
+  }
+  document.getElementById("k-tag").textContent = `${tag}. Dezember`;
+  document.getElementById("k-bio").innerHTML = d.bio ? `<span class="bio">🌿 Bio</span>` : "";
+  document.getElementById("k-name").textContent = d.name;
+  document.getElementById("k-art").textContent = d.laender.length > 1 ? `Mischung aus ${d.laender.length} Ländern` : "Sortenrein aus einem Land";
+  document.getElementById("k-laender").innerHTML = d.laender.map(l => `<span class="land"><span>${FLAGGEN[l] || "☕"}</span>${l}</span>`).join("");
+  const ba = document.getElementById("k-ba"), br = document.getElementById("k-br");
+  ba.style.width = "0"; br.style.width = "0";
+  document.getElementById("k-la").textContent = d.arabica ? `${d.arabica} % Arabica` : "";
+  document.getElementById("k-lr").textContent = d.arabica < 100 ? `${100 - d.arabica} % Robusta` : "";
+  document.getElementById("k-gruss").textContent = GRUESSE[(tag * 3) % GRUESSE.length];
+  schleier.classList.add("offen");
+  schleier.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => requestAnimationFrame(() => { ba.style.width = d.arabica + "%"; br.style.width = (100 - d.arabica) + "%"; }));
+}
+function karteZu() {
+  schleier.classList.remove("offen");
+  schleier.setAttribute("aria-hidden", "true");
+  if (bildSchnee) { bildSchnee(); bildSchnee = null; }
+  setTimeout(() => document.querySelectorAll("#k-bild video").forEach(v => v.pause()), 300);
+}
+document.getElementById("zu").addEventListener("click", karteZu);
+schleier.addEventListener("click", e => { if (e.target === schleier) karteZu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") karteZu(); });
+
+// ---------------------------------------------------------------
+// Schnee
+// ---------------------------------------------------------------
+const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function schneeStarten(canvas, anzahl) {
+  const ctx = canvas.getContext("2d");
+  let w, h, flocken = [], laeuft = true;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  function groesse() {
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  groesse();
+  for (let i = 0; i < anzahl; i++) flocken.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .8, p: Math.random() * 6 });
+  addEventListener("resize", groesse);
+  function schritt() {
+    if (!laeuft) return;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    for (const f of flocken) {
+      f.y += f.v; f.p += .015; f.x += Math.sin(f.p) * .4;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!ruhig) requestAnimationFrame(schritt);
+  }
+  schritt();
+  return () => { laeuft = false; removeEventListener("resize", groesse); };
+}
+
+// ---------------------------------------------------------------
+// Lichterkette
+// ---------------------------------------------------------------
+(function lichterkette() {
+  const svg = document.getElementById("lichterkette");
+  const farben = ["#ff6b7a", "#ffd77a", "#7fe0b5", "#8ec5ff", "#ffb3e6"];
+  let pfad = "M0,6", birnen = "";
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const x1 = i * 400 / n, x2 = (i + 1) * 400 / n, xm = (x1 + x2) / 2;
+    pfad += ` Q${xm},26 ${x2},6`;
+    const by = 16;
+    birnen += `<g><rect x="${xm-2.5}" y="${by-2}" width="5" height="5" rx="1" fill="#3b4566"/>
+      <ellipse class="birne" style="animation-delay:${(i*0.37)%2.4}s" cx="${xm}" cy="${by+10}" rx="4.5" ry="7.5" fill="${farben[i % farben.length]}"/></g>`;
+  }
+  svg.innerHTML = `<path d="${pfad}" fill="none" stroke="#1b2442" stroke-width="2"/>${birnen}`;
+})();
+
+aufbauen();
+schneeStarten(document.getElementById("schnee"), innerWidth < 600 ? 70 : 110);
+// Um Mitternacht (oder beim Zurückkehren in die App) neu aufbauen
+document.addEventListener("visibilitychange", () => { if (!document.hidden) aufbauen(); });
+</script>
+</body>
+</html>
